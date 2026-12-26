@@ -4,7 +4,7 @@ on:
   push:
     branches:
     - master
-    paths: ['cloud/**', 'terraform/**']
+    paths: ['cloud/**', 'terraform/**', '.github/workflows/main.yml']
   pull_request:
   workflow_dispatch:
     inputs:
@@ -40,16 +40,19 @@ jobs:
         filters: |
           terraform:
             - 'terraform/**'
+            - '.github/workflows/main.yml'
 
+    # Roles are defined in the aws-iam repository. The plan role is read-only and
+    # only usable from pull requests, the deploy role only from master.
     - name: Configure AWS Credentials
       uses: aws-actions/configure-aws-credentials@v5
       with:
-        role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+        role-to-assume: ${{ github.event_name == 'pull_request' && secrets.AWS_PLAN_ROLE_ARN || secrets.AWS_DEPLOY_ROLE_ARN }}
         aws-region: ${{ env.AWS_REGION }}
     
     # Install the latest version of Terraform CLI
     - name: Setup Terraform
-      if: steps.filter.outputs.terraform == 'true'
+      if: steps.filter.outputs.terraform == 'true' || github.event.inputs.force_deploy == 'true'
       uses: hashicorp/setup-terraform@v3
 
     # Initialize a new or existing Terraform working directory by creating initial files, loading any remote state, downloading modules, etc.
@@ -68,7 +71,8 @@ jobs:
     # Generates an execution plan for Terraform
     - name: Terraform Plan
       if: steps.filter.outputs.terraform == 'true' || github.event.inputs.force_deploy == 'true'
-      run: terraform plan
+      # The plan role can't write the lock file
+      run: terraform plan ${{ github.event_name == 'pull_request' && '-lock=false' || '' }}
 
       # On push to master, build or change infrastructure according to Terraform configuration files
       # Note: It is recommended to set up a required "strict" status check in your repository for "Terraform Cloud". See the documentation on "strict" required status checks for more information: https://help.github.com/en/github/administering-a-repository/types-of-required-status-checks
@@ -100,7 +104,8 @@ jobs:
     - name: Setup Hugo
       uses: peaceiris/actions-hugo@v3
       with:
-        hugo-version: 'latest'
+        # The site config uses settings removed in newer versions (0.173.1 fails)
+        hugo-version: '0.159.2'
         extended: true
 
     - name: Build
@@ -108,15 +113,12 @@ jobs:
       run: hugo
 
     - name: Configure AWS credentials
+      if: (steps.filter.outputs.web == 'true' || github.event.inputs.force_deploy == 'true') && github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event.inputs.force_deploy == 'true')
       uses: aws-actions/configure-aws-credentials@v5
       with:
-        role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+        role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
         aws-region: eu-west-1
         output-env-credentials: true
-
-    - name: get caller identity2
-      run: |
-        aws sts get-caller-identity
 
     - name: Sync directory to S3
       if: (steps.filter.outputs.web == 'true' || github.event.inputs.force_deploy == 'true') && github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event.inputs.force_deploy == 'true')

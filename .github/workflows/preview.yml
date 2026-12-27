@@ -12,13 +12,21 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+
+      - name: Install Dart Sass
+        # Needed by the theme. Not updated by Dependabot.
+        env:
+          SASS_VERSION: '2.3.0'
+        run: |
+          curl -fsSL "https://github.com/sass/dart-sass/releases/download/${SASS_VERSION}/dart-sass-${SASS_VERSION}-linux-x64.tar.gz" | tar -xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/dart-sass" >> "$GITHUB_PATH"
 
       - name: Set up Hugo
         uses: peaceiris/actions-hugo@v3
         with:
           # Keep in sync with main.yml
-          hugo-version: '0.159.2'
+          hugo-version: '0.173.1'
           extended: true
 
       - name: Build site with drafts
@@ -42,7 +50,7 @@ jobs:
         run: echo "TIMESTAMP=$(date -u +'%Y-%m-%d %H:%M:%S UTC')" >> $GITHUB_ENV
 
       - name: Add or Update PR Comment with Preview URL
-        uses: marocchino/sticky-pull-request-comment@v2
+        uses: marocchino/sticky-pull-request-comment@v4
         with:
           header: preview-url-comment
           message: |
@@ -59,7 +67,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Git
         run: |

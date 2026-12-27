@@ -1,19 +1,34 @@
-# To get started with Dependabot version updates, you'll need to specify which
-# package ecosystems to update and where the package manifests are located.
-# Please see the documentation for all configuration options:
-# https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
-
 version: 2
 updates:
-  - package-ecosystem: "terraform" # See documentation for possible values
-    directory: "terraform/" # Location of package manifests
-    schedule:
-      interval: "weekly"
-    groups:
-      terraform-updates:
-        patterns:
-          - "*"
-  - package-ecosystem: "gomod" # See documentation for possible values
-    directory: "cloud/" # Location of package manifests
-    schedule:
-      interval: "weekly"
+# Hugo theme. Hugo marks it as an indirect dependency, which is skipped by default.
+- package-ecosystem: gomod
+  directory: /cloud
+  schedule:
+    interval: weekly
+  # Wait a few days before proposing a new release. Security updates don't wait.
+  cooldown:
+    default-days: 7
+  allow:
+  - dependency-type: all
+
+- package-ecosystem: terraform
+  directory: /terraform
+  schedule:
+    interval: weekly
+  # Wait a few days before proposing a new release. Security updates don't wait.
+  cooldown:
+    default-days: 7
+  groups:
+    terraform:
+      patterns: ['*']
+
+- package-ecosystem: github-actions
+  directory: /
+  schedule:
+    interval: weekly
+  # Wait a few days before proposing a new release. Security updates don't wait.
+  cooldown:
+    default-days: 7
+  groups:
+    github-actions:
+      patterns: ['*']

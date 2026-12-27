@@ -1,9 +1,9 @@
 [fr]
 contentDir = "content/fr"
 disabled = false
-languageCode = "fr-FR"
-languageDirection = "ltr"
-languageName = "French"
+locale = "fr-FR"
+direction = "ltr"
+label = "French"
 title = "The Cloud Optimist"
 weight = 1
 
@@ -57,9 +57,9 @@ icon = "brand-stackoverflow"
 [en]
 contentDir = "content/en"
 disabled = false
-languageCode = "en-US"
-languageDirection = "ltr"
-languageName = "English"
+locale = "en-US"
+direction = "ltr"
+label = "English"
 title = "The Cloud Optimist"
 weight = 2
 

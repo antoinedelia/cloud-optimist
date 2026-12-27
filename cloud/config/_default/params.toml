@@ -2,7 +2,7 @@
 mainSections = ["posts"]
 # Output page's full content in RSS.
 rssFullContent = true
-favicon = "/favicon.ico"
+favicon = "favicon.ico"
 
 [footer]
 since = 2022
@@ -11,11 +11,7 @@ customText = ""
 [sidebar]
 emoji = "☁️"
 subtitle = "A blog about Cloud & DevOps topics."
-
-[sidebar.avatar]
-enabled = true
-local = true
-src = "img/avatar.png"
+avatar = "img/avatar.png"
 
 [article]
 headingAnchor = true
@@ -51,16 +47,11 @@ limit = 10
 [[widgets.page]]
 type = "toc"
 
-[defaultImage.opengraph]
-enabled = false
-local = false
-src = ""
-
 [colorScheme]
 toggle = true
 default = "auto"
 
-[imageProcessing.cover]
+[imageProcessing.thumbnail]
 enabled = true
 
 [imageProcessing.content]

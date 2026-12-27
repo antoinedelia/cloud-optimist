@@ -8,7 +8,7 @@ links:
   - title: LinkedIn
     description: Have a look at my LinkedIn profile.
     website: https://linkedin.com/in/antoinedelia
-    image: https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/LinkedIn_logo_initials.png/240px-LinkedIn_logo_initials.png
+    image: https://upload.wikimedia.org/wikipedia/commons/c/ca/LinkedIn_logo_initials.png
   - title: StackOverflow
     description: Have a look at my StackOverflow profile.
     website: https://stackoverflow.com/users/4141606/antoine-delia?tab=profile

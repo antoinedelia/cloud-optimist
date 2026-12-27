@@ -33,8 +33,8 @@ jobs:
       TF_VAR_bucket_name: ${{ secrets.AWS_S3_BUCKET }}
 
     steps:
-    - uses: actions/checkout@v4
-    - uses: dorny/paths-filter@v3
+    - uses: actions/checkout@v7
+    - uses: dorny/paths-filter@v4
       id: filter
       with:
         filters: |
@@ -45,7 +45,7 @@ jobs:
     # Roles are defined in the aws-iam repository. The plan role is read-only and
     # only usable from pull requests, the deploy role only from master.
     - name: Configure AWS Credentials
-      uses: aws-actions/configure-aws-credentials@v5
+      uses: aws-actions/configure-aws-credentials@v6
       with:
         role-to-assume: ${{ github.event_name == 'pull_request' && secrets.AWS_PLAN_ROLE_ARN || secrets.AWS_DEPLOY_ROLE_ARN }}
         aws-region: ${{ env.AWS_REGION }}
@@ -53,7 +53,7 @@ jobs:
     # Install the latest version of Terraform CLI
     - name: Setup Terraform
       if: steps.filter.outputs.terraform == 'true' || github.event.inputs.force_deploy == 'true'
-      uses: hashicorp/setup-terraform@v3
+      uses: hashicorp/setup-terraform@v4
 
     # Initialize a new or existing Terraform working directory by creating initial files, loading any remote state, downloading modules, etc.
     - name: Terraform Init
@@ -93,19 +93,27 @@ jobs:
         working-directory: cloud
 
     steps:
-    - uses: actions/checkout@v4
-    - uses: dorny/paths-filter@v3
+    - uses: actions/checkout@v7
+    - uses: dorny/paths-filter@v4
       id: filter
       with:
         filters: |
           web:
             - 'cloud/**'
 
+    - name: Install Dart Sass
+      # Needed by the theme. Not updated by Dependabot.
+      env:
+        SASS_VERSION: '2.3.0'
+      run: |
+        curl -fsSL "https://github.com/sass/dart-sass/releases/download/${SASS_VERSION}/dart-sass-${SASS_VERSION}-linux-x64.tar.gz" | tar -xz -C "$RUNNER_TEMP"
+        echo "$RUNNER_TEMP/dart-sass" >> "$GITHUB_PATH"
+
     - name: Setup Hugo
       uses: peaceiris/actions-hugo@v3
       with:
-        # The site config uses settings removed in newer versions (0.173.1 fails)
-        hugo-version: '0.159.2'
+        # Not updated by Dependabot. Compare the built site before changing it.
+        hugo-version: '0.173.1'
         extended: true
 
     - name: Build
@@ -114,7 +122,7 @@ jobs:
 
     - name: Configure AWS credentials
       if: (steps.filter.outputs.web == 'true' || github.event.inputs.force_deploy == 'true') && github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event.inputs.force_deploy == 'true')
-      uses: aws-actions/configure-aws-credentials@v5
+      uses: aws-actions/configure-aws-credentials@v6
       with:
         role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
         aws-region: eu-west-1

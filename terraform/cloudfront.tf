@@ -89,10 +89,11 @@ resource "aws_cloudfront_distribution" "dist" {
     ssl_support_method  = "sni-only"
   }
 
+  # One error page per distribution: French, the default language
   custom_error_response {
     error_code            = "404"
     error_caching_min_ttl = 0
-    response_code         = "200"
-    response_page_path    = "/index.html"
+    response_code         = "404"
+    response_page_path    = "/fr/404.html"
   }
 }

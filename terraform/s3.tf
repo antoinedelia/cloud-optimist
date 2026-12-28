@@ -10,20 +10,6 @@ resource "aws_s3_bucket_ownership_controls" "site" {
   }
 }
 
-# No longer used, as the bucket is private. Remove it in a later change: removing
-# it while CloudFront still points to it would take the site down.
-resource "aws_s3_bucket_website_configuration" "site" {
-  bucket = aws_s3_bucket.site.id
-
-  index_document {
-    suffix = "index.html"
-  }
-
-  error_document {
-    key = "error.html"
-  }
-}
-
 # The order matters to avoid downtime: CloudFront must have finished switching
 # to signed requests (the policy references the distribution, so Terraform waits
 # for it) before public access is removed.

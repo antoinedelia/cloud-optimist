@@ -25,16 +25,26 @@ resource "aws_cloudfront_response_headers_policy" "static_site_security" {
   }
 }
 
+resource "aws_cloudfront_function" "folder_index" {
+  name    = "${replace(var.domain_name, ".", "-")}-folder-index"
+  comment = "Folder indexes and trailing slashes on ${var.domain_name}"
+  runtime = "cloudfront-js-2.0"
+  code    = templatefile("${path.module}/functions/folder-index.js", { domain_name = var.domain_name })
+}
+
+resource "aws_cloudfront_origin_access_control" "site" {
+  name                              = "cloud-antoinedelia-fr-site"
+  description                       = "Signed access from CloudFront to the private website bucket"
+  origin_access_control_origin_type = "s3"
+  signing_behavior                  = "always"
+  signing_protocol                  = "sigv4"
+}
+
 resource "aws_cloudfront_distribution" "dist" {
   origin {
-    domain_name = aws_s3_bucket_website_configuration.site.website_endpoint
-    origin_id   = aws_s3_bucket.site.id
-    custom_origin_config {
-      http_port              = "80"
-      https_port             = "443"
-      origin_protocol_policy = "http-only"
-      origin_ssl_protocols   = ["TLSv1", "TLSv1.1", "TLSv1.2"]
-    }
+    domain_name              = aws_s3_bucket.site.bucket_regional_domain_name
+    origin_id                = aws_s3_bucket.site.id
+    origin_access_control_id = aws_cloudfront_origin_access_control.site.id
   }
 
   enabled             = true
@@ -65,6 +75,11 @@ resource "aws_cloudfront_distribution" "dist" {
     min_ttl                = 0
     default_ttl            = 3600
     max_ttl                = 86400
+
+    function_association {
+      event_type   = "viewer-request"
+      function_arn = aws_cloudfront_function.folder_index.arn
+    }
 
     response_headers_policy_id = aws_cloudfront_response_headers_policy.static_site_security.id
   }
